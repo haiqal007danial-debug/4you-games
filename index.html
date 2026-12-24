@@ -1,1 +1,218 @@
 
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>4YOU GAMES</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#160f0b;color:white;font-family:Arial,sans-serif}
+header{background:#21150e;border-bottom:2px solid #c99a38;padding:16px}
+.logo{font-size:27px;font-weight:bold;color:#f5c75e}
+.logo span{color:white}
+header p{color:#c9b99b;font-size:12px;margin:5px 0}
+nav{display:flex;gap:8px;overflow-x:auto;padding:12px;background:#281b12}
+nav button{white-space:nowrap;border:1px solid #87652d;background:#352419;color:#f6d78c;padding:10px 15px;border-radius:20px}
+nav button.active{background:#d4a53f;color:#241506}
+.banner{margin:14px;padding:22px;border-radius:12px;background:linear-gradient(120deg,#593b14,#17100a);border:1px solid #d4a53f}
+.banner h2{color:#ffda80;margin:0 0 8px}
+.banner p{font-size:13px;color:#e4d5b8}
+.search{width:calc(100% - 28px);margin:0 14px 15px;padding:13px;border-radius:8px;border:1px solid #92703a;background:#302117;color:white}
+h3{margin:18px 14px;color:#f2c96b}
+.games{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:0 14px 20px}
+.card{background:#302117;border:1px solid #80602e;border-radius:12px;text-align:center;padding:15px 8px}
+.picture{height:85px;display:flex;align-items:center;justify-content:center;font-size:48px;background:linear-gradient(145deg,#543c21,#1b120d);border-radius:8px}
+.card h4{margin:10px 0 5px}
+.card p{font-size:11px;color:#c7b99f}
+.play{background:#e0b64f;color:#241707;border:0;border-radius:20px;padding:9px 22px;font-weight:bold}
+#gameArea{display:none;margin:14px;padding:18px;text-align:center;background:#302117;border:1px solid #d4a53f;border-radius:12px}
+#gameArea button{margin:5px}
+#score{color:#ffda80;font-size:20px}
+footer{text-align:center;padding:25px;color:#b6a48c;font-size:12px;border-top:1px solid #594329}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">4YOU <span>GAMES</span> 🎮</div>
+<p>YOUR ENTERTAINMENT • YOUR FUN</p>
+</header>
+
+<nav>
+<button class="active" onclick="filter('Semua',this)">Semua</button>
+<button onclick="filter('Aksi',this)">Aksi</button>
+<button onclick="filter('Puzzle',this)">Puzzle</button>
+<button onclick="filter('Santai',this)">Santai</button>
+</nav>
+
+<div class="banner">
+<h2>WELCOME TO 4YOU GAMES</h2>
+<p>Selamat datang! Nikmati koleksi permainan hiburan percuma kami.</p>
+<strong style="color:#f6d17b">PLAY • ENJOY • REPEAT</strong>
+</div>
+
+<input class="search" id="search" placeholder="🔍 Cari permainan..." oninput="searchGames()">
+
+<h3>⭐ PILIH PERMAINAN</h3>
+
+<div class="games" id="games">
+
+<div class="card" data-cat="Santai" data-name="Tap Bintang">
+<div class="picture">⭐</div>
+<h4>Tap Bintang</h4>
+<p>Uji kepantasan jari</p>
+<button class="play" onclick="startGame('tap')">PLAY</button>
+</div>
+
+<div class="card" data-cat="Puzzle" data-name="Teka Nombor">
+<div class="picture">🔢</div>
+<h4>Teka Nombor</h4>
+<p>Asah minda anda</p>
+<button class="play" onclick="startGame('guess')">PLAY</button>
+</div>
+
+<div class="card" data-cat="Puzzle" data-name="Memori">
+<div class="picture">🧠</div>
+<h4>Memori</h4>
+<p>Uji daya ingatan</p>
+<button class="play" onclick="startGame('memory')">PLAY</button>
+</div>
+
+<div class="card" data-cat="Aksi" data-name="Klik Emoji">
+<div class="picture">🎯</div>
+<h4>Klik Emoji</h4>
+<p>Cabar kepantasan anda</p>
+<button class="play" onclick="startGame('tap')">PLAY</button>
+</div>
+
+</div>
+
+<div id="gameArea">
+<h3 id="gameTitle">Permainan</h3>
+<div id="gameContent"></div>
+<p id="score"></p>
+<button class="play" onclick="closeGame()">TUTUP GAME</button>
+</div>
+
+<footer>
+<strong>4YOU GAMES</strong>
+<p>Portal Permainan Hiburan</p>
+<p>© 2026 4YOU GAMES. All rights reserved.</p>
+<p>Tiada pertaruhan wang sebenar.</p>
+</footer>
+
+<script>
+let timer;
+let points=0;
+let number=0;
+
+function filter(cat,btn){
+document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+btn.classList.add('active');
+document.querySelectorAll('.card').forEach(c=>{
+c.style.display=cat==='Semua'||c.dataset.cat===cat?'block':'none';
+});
+}
+
+function searchGames(){
+let q=document.getElementById('search').value.toLowerCase();
+document.querySelectorAll('.card').forEach(c=>{
+c.style.display=c.dataset.name.toLowerCase().includes(q)?'block':'none';
+});
+}
+
+function startGame(type){
+clearInterval(timer);
+let area=document.getElementById('gameArea');
+let content=document.getElementById('gameContent');
+let title=document.getElementById('gameTitle');
+let score=document.getElementById('score');
+area.style.display='block';
+points=0;
+
+if(type==='tap'){
+title.textContent='⭐ TAP BINTANG';
+score.textContent='Mata: 0';
+content.innerHTML='<p>Tekan bintang sebanyak mungkin!</p><button class="play" id="tapBtn" style="font-size:35px">⭐</button><p id="time">Masa: 15 saat</p>';
+let left=15;
+document.getElementById('tapBtn').onclick=()=>{
+points++;
+score.textContent='Mata: '+points;
+};
+timer=setInterval(()=>{
+left--;
+document.getElementById('time').textContent='Masa: '+left+' saat';
+if(left<=0){
+clearInterval(timer);
+content.innerHTML+='<h3>TAMAT! 🎉</h3>';
+}
+},1000);
+}
+
+if(type==='guess'){
+number=Math.floor(Math.random()*10)+1;
+title.textContent='🔢 TEKA NOMBOR';
+content.innerHTML='<p>Teka nombor antara 1 hingga 10.</p><input id="guess" type="number" min="1" max="10" style="padding:12px;width:100px"><button class="play" onclick="checkGuess()">TEKA</button><p id="answer"></p>';
+score.textContent='';
+}
+
+if(type==='memory'){
+title.textContent='🧠 MEMORI';
+let icons=['🍎','🍋','🍇','🍎','🍋','🍇'];
+icons.sort(()=>Math.random()-0.5);
+let html='<p>Padankan gambar yang sama!</p><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">';
+icons.forEach((v,i)=>{
+html+='<button class="play" id="m'+i+'" style="height:55px" onclick="memoryClick('+i+',\''+v+'\')">❓</button>';
+});
+content.innerHTML=html+'</div><p id="memoryInfo">Cari 3 pasangan.</p>';
+window.memoryCards=icons;
+window.memoryChosen=[];
+window.memoryDone=[];
+score.textContent='';
+}
+area.scrollIntoView({behavior:'smooth'});
+}
+
+function checkGuess(){
+let v=Number(document.getElementById('guess').value);
+let a=document.getElementById('answer');
+if(v===number){
+a.textContent='Betul! Hebat! 🎉';
+}else if(v>number){
+a.textContent='Terlalu tinggi. Cuba lagi!';
+}else{
+a.textContent='Terlalu rendah. Cuba lagi!';
+}
+}
+
+function memoryClick(i,v){
+if(window.memoryDone.includes(i)||window.memoryChosen.length>=2)return;
+document.getElementById('m'+i).textContent=v;
+window.memoryChosen.push(i);
+if(window.memoryChosen.length===2){
+let [a,b]=window.memoryChosen;
+if(window.memoryCards[a]===window.memoryCards[b]){
+window.memoryDone.push(a,b);
+document.getElementById('memoryInfo').textContent='Bagus! Pasangan dijumpai.';
+}else{
+setTimeout(()=>{
+document.getElementById('m'+a).textContent='❓';
+document.getElementById('m'+b).textContent='❓';
+},700);
+}
+setTimeout(()=>{window.memoryChosen=[];},750);
+if(window.memoryDone.length===6){
+document.getElementById('memoryInfo').textContent='Tahniah! Anda menang! 🏆';
+}
+}
+}
+
+function closeGame(){
+clearInterval(timer);
+document.getElementById('gameArea').style.display='none';
+}
+</script>
+</body>
+</html>
+
